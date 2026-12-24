@@ -1,0 +1,6 @@
+{
+  "name": "UniHorizon AI",
+  "description": "Discover global universities and scholarships, calculate admission match scores, generate tailored motivation letters and academic CVs with AI, and track applications in Arabic, French, and English.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

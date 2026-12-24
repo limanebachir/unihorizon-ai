@@ -1,0 +1,128 @@
+{
+  "entities": {
+    "StudentProfile": {
+      "title": "StudentProfile",
+      "description": "Authenticated student academic profile used to calculate admission match scores and tailor AI documents.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the student owner." },
+        "fullName": { "type": "string", "description": "Full name of the student." },
+        "currentLevel": {
+          "type": "string",
+          "enum": ["baccalaureate", "bachelors", "masters"],
+          "description": "Current education level."
+        },
+        "streamMajor": { "type": "string", "description": "Current academic stream or major." },
+        "gpaScale": {
+          "type": "string",
+          "enum": ["scale_20", "scale_4"],
+          "description": "Grading scale used for GPA."
+        },
+        "gpaValue": { "type": "number", "description": "GPA or average value on the selected scale." },
+        "arabicLevel": { "type": "string", "enum": ["none", "A1", "A2", "B1", "B2", "C1", "C2", "native"] },
+        "frenchLevel": { "type": "string", "enum": ["none", "A1", "A2", "B1", "B2", "C1", "C2", "native"] },
+        "englishLevel": { "type": "string", "enum": ["none", "A1", "A2", "B1", "B2", "C1", "C2", "native"] },
+        "tcfScore": { "type": "string", "description": "Optional TCF score or level note." },
+        "ieltsScore": { "type": "string", "description": "Optional IELTS score or note." },
+        "targetCountries": { "type": "array", "description": "Bounded list of target countries or regions (max 15)." },
+        "annualBudgetUsd": { "type": "integer", "description": "Estimated annual tuition/living budget in USD." },
+        "careerGoals": { "type": "string", "description": "Student's career and academic goals." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on last update (FieldValue.serverTimestamp())." }
+      },
+      "required": [
+        "userId",
+        "fullName",
+        "currentLevel",
+        "streamMajor",
+        "gpaScale",
+        "gpaValue",
+        "arabicLevel",
+        "frenchLevel",
+        "englishLevel",
+        "targetCountries",
+        "annualBudgetUsd",
+        "careerGoals",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ApplicationEntry": {
+      "title": "ApplicationEntry",
+      "description": "Saved/bookmarked university and application tracker entry owned by a student.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "universityId": { "type": "string", "description": "Normalized university identifier matching the document ID." },
+        "universityName": { "type": "string", "description": "University display name." },
+        "country": { "type": "string" },
+        "city": { "type": "string" },
+        "program": { "type": "string" },
+        "deadlineIso": { "type": "string" },
+        "portalUrl": { "type": "string" },
+        "scholarshipType": { "type": "string" },
+        "saved": { "type": "boolean", "description": "Whether the university is bookmarked/saved." },
+        "status": {
+          "type": "string",
+          "enum": ["saved", "preparing", "submitted", "interview", "accepted", "rejected"]
+        },
+        "notes": { "type": "string" },
+        "applicationDate": { "type": "string" },
+        "portalRefId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": [
+        "userId",
+        "universityId",
+        "universityName",
+        "saved",
+        "status",
+        "notes",
+        "applicationDate",
+        "portalRefId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VaultEntry": {
+      "title": "VaultEntry",
+      "description": "AI-generated and user-edited motivation letter, CV bullets, and document checklist for a university.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "universityId": { "type": "string" },
+        "docLanguage": { "type": "string", "enum": ["en", "fr", "ar"] },
+        "motivationLetter": { "type": "string" },
+        "academicCvBullets": { "type": "string" },
+        "checklistDone": { "type": "array", "description": "Completed checklist item IDs (max 30)." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "universityId",
+        "docLanguage",
+        "motivationLetter",
+        "academicCvBullets",
+        "checklistDone",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/StudentProfile" },
+      "description": "Student profile document scoped strictly to the authenticated user."
+    },
+    "/users/{userId}/applications/{universityId}": {
+      "schema": { "$ref": "#/entities/ApplicationEntry" },
+      "description": "Saved/bookmarked universities and application tracking details for a student."
+    },
+    "/users/{userId}/vault/{universityId}": {
+      "schema": { "$ref": "#/entities/VaultEntry" },
+      "description": "Motivation letters, academic CV bullets, and document checklists per university."
+    }
+  }
+}

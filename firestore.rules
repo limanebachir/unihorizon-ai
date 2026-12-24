@@ -1,0 +1,200 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidLevel(val) {
+      return val is string && val in ['baccalaureate', 'bachelors', 'masters'];
+    }
+
+    function isValidGpaScale(val) {
+      return val is string && val in ['scale_20', 'scale_4'];
+    }
+
+    function isValidLangLevel(val) {
+      return val is string && val in ['none', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'native'];
+    }
+
+    function isValidStatus(val) {
+      return val is string && val in ['saved', 'preparing', 'submitted', 'interview', 'accepted', 'rejected'];
+    }
+
+    function isValidDocLanguage(val) {
+      return val is string && val in ['en', 'fr', 'ar'];
+    }
+
+    function isValidStudentProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.fullName is string && data.fullName.size() <= 120 &&
+        isValidLevel(data.currentLevel) &&
+        data.streamMajor is string && data.streamMajor.size() <= 120 &&
+        isValidGpaScale(data.gpaScale) &&
+        (data.gpaValue is int || data.gpaValue is float) && data.gpaValue >= 0 && data.gpaValue <= 20 &&
+        isValidLangLevel(data.arabicLevel) &&
+        isValidLangLevel(data.frenchLevel) &&
+        isValidLangLevel(data.englishLevel) &&
+        (!('tcfScore' in data) || (data.tcfScore is string && data.tcfScore.size() <= 40)) &&
+        (!('ieltsScore' in data) || (data.ieltsScore is string && data.ieltsScore.size() <= 40)) &&
+        data.targetCountries is list && data.targetCountries.size() <= 15 &&
+        (data.targetCountries.size() == 0 || data.targetCountries[0] is string) &&
+        data.annualBudgetUsd is int && data.annualBudgetUsd >= 0 && data.annualBudgetUsd <= 200000 &&
+        data.careerGoals is string && data.careerGoals.size() <= 1000 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidApplicationEntry(data, userId, universityId) {
+      return data.userId is string && data.userId == userId &&
+        data.universityId is string && data.universityId == universityId &&
+        isValidId(data.universityId) &&
+        data.universityName is string && data.universityName.size() >= 1 && data.universityName.size() <= 200 &&
+        (!('country' in data) || (data.country is string && data.country.size() <= 100)) &&
+        (!('city' in data) || (data.city is string && data.city.size() <= 100)) &&
+        (!('program' in data) || (data.program is string && data.program.size() <= 200)) &&
+        (!('deadlineIso' in data) || (data.deadlineIso is string && data.deadlineIso.size() <= 40)) &&
+        (!('portalUrl' in data) || (data.portalUrl is string && data.portalUrl.size() <= 500)) &&
+        (!('scholarshipType' in data) || (data.scholarshipType is string && data.scholarshipType.size() <= 120)) &&
+        data.saved is bool &&
+        isValidStatus(data.status) &&
+        data.notes is string && data.notes.size() <= 2000 &&
+        data.applicationDate is string && data.applicationDate.size() <= 40 &&
+        data.portalRefId is string && data.portalRefId.size() <= 120 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidVaultEntry(data, userId, universityId) {
+      return data.userId is string && data.userId == userId &&
+        data.universityId is string && data.universityId == universityId &&
+        isValidId(data.universityId) &&
+        isValidDocLanguage(data.docLanguage) &&
+        data.motivationLetter is string && data.motivationLetter.size() <= 15000 &&
+        data.academicCvBullets is string && data.academicCvBullets.size() <= 10000 &&
+        data.checklistDone is list && data.checklistDone.size() <= 30 &&
+        (data.checklistDone.size() == 0 || data.checklistDone[0] is string) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // Student Profile (private PII strictly restricted to owner)
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        incoming().keys().hasAll([
+          'userId', 'fullName', 'currentLevel', 'streamMajor', 'gpaScale', 'gpaValue',
+          'arabicLevel', 'frenchLevel', 'englishLevel', 'targetCountries',
+          'annualBudgetUsd', 'careerGoals', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'fullName', 'currentLevel', 'streamMajor', 'gpaScale', 'gpaValue',
+          'arabicLevel', 'frenchLevel', 'englishLevel', 'tcfScore', 'ieltsScore',
+          'targetCountries', 'annualBudgetUsd', 'careerGoals', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidStudentProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidStudentProfile(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'fullName', 'currentLevel', 'streamMajor', 'gpaScale', 'gpaValue',
+          'arabicLevel', 'frenchLevel', 'englishLevel', 'tcfScore', 'ieltsScore',
+          'targetCountries', 'annualBudgetUsd', 'careerGoals', 'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // Saved/bookmarked universities and tracker entries
+      match /applications/{universityId} {
+        allow get: if isOwner(userId) && isValidId(universityId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(universityId) &&
+          incoming().keys().hasAll([
+            'userId', 'universityId', 'universityName', 'saved', 'status',
+            'notes', 'applicationDate', 'portalRefId', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'universityId', 'universityName', 'country', 'city',
+            'program', 'deadlineIso', 'portalUrl', 'scholarshipType',
+            'saved', 'status', 'notes', 'applicationDate', 'portalRefId',
+            'createdAt', 'updatedAt'
+          ]) &&
+          isValidApplicationEntry(incoming(), userId, universityId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(universityId) &&
+          isValidApplicationEntry(incoming(), userId, universityId) &&
+          incoming().userId == existing().userId &&
+          incoming().universityId == existing().universityId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'universityName', 'country', 'city', 'program', 'deadlineIso',
+            'portalUrl', 'scholarshipType', 'saved', 'status',
+            'notes', 'applicationDate', 'portalRefId', 'updatedAt'
+          ]);
+
+        allow delete: if isOwner(userId) && isValidId(universityId);
+      }
+
+      // AI Vault entries (motivation letters, CV bullets, checklists)
+      match /vault/{universityId} {
+        allow get: if isOwner(userId) && isValidId(universityId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(universityId) &&
+          incoming().keys().hasAll([
+            'userId', 'universityId', 'docLanguage', 'motivationLetter',
+            'academicCvBullets', 'checklistDone', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'universityId', 'docLanguage', 'motivationLetter',
+            'academicCvBullets', 'checklistDone', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidVaultEntry(incoming(), userId, universityId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(universityId) &&
+          isValidVaultEntry(incoming(), userId, universityId) &&
+          incoming().userId == existing().userId &&
+          incoming().universityId == existing().universityId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'docLanguage', 'motivationLetter', 'academicCvBullets',
+            'checklistDone', 'updatedAt'
+          ]);
+
+        allow delete: if isOwner(userId) && isValidId(universityId);
+      }
+    }
+  }
+}
