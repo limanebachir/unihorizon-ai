@@ -7,6 +7,25 @@
   "client": [
     {
       "client_info": {
+        "mobilesdk_app_id": "1:1031323849632:android:d9bae2213224bce61dcac5",
+        "android_client_info": {
+          "package_name": "com.aistudio.unihorizon.qvkrmp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCpt0vXDUb90attQ3vDeY3mTGWs8-9EZco"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
         "mobilesdk_app_id": "1:1031323849632:android:c1a42b1f604072d61dcac5",
         "android_client_info": {
           "package_name": "com.example"
