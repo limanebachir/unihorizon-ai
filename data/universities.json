@@ -1,0 +1,58 @@
+{
+  "updated_at": "2026-12-24T20:25:00Z",
+  "count": 4,
+  "items": [
+    {
+      "id": "campus-france-2027",
+      "name": "Campus France (Études en France)",
+      "country": "France",
+      "city": "Paris & National",
+      "program": "Licence / Master (Sciences, Informatique, Ingénierie)",
+      "degree": "Bachelor / Master",
+      "funding": "Partial / Public Tuition",
+      "deadline": "2027-01-15",
+      "min_gpa": 12.0,
+      "languages": ["FR"],
+      "url": "https://www.campusfrance.org/"
+    },
+    {
+      "id": "turkiye-burslari-2027",
+      "name": "Türkiye Bursları (منحة الحكومة التركية)",
+      "country": "Turkey",
+      "city": "Istanbul / Ankara",
+      "program": "All Majors (Engineering, CS, Medicine, Economics)",
+      "degree": "Bachelor / Master",
+      "funding": "Full Scholarship",
+      "deadline": "2027-02-20",
+      "min_gpa": 14.0,
+      "languages": ["EN", "TR"],
+      "url": "https://www.turkiyeburslari.gov.tr/"
+    },
+    {
+      "id": "daad-germany-2027",
+      "name": "DAAD Scholarships Germany",
+      "country": "Germany",
+      "city": "Berlin / Munich",
+      "program": "Engineering, Computer Science, Renewable Energy",
+      "degree": "Master / Bachelor",
+      "funding": "Full Scholarship",
+      "deadline": "2027-03-01",
+      "min_gpa": 14.5,
+      "languages": ["EN", "DE"],
+      "url": "https://www.daad.de/"
+    },
+    {
+      "id": "kaust-ksa-2027",
+      "name": "KAUST Fellowship (جامعة الملك عبدالله)",
+      "country": "Saudi Arabia",
+      "city": "Thuwal",
+      "program": "AI, Computer Science, Electrical Engineering",
+      "degree": "Master / PhD",
+      "funding": "Full Scholarship",
+      "deadline": "2027-01-31",
+      "min_gpa": 15.0,
+      "languages": ["EN"],
+      "url": "https://www.kaust.edu.sa/"
+    }
+  ]
+}
