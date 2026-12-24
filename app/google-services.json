@@ -12,7 +12,20 @@
           "package_name": "com.aistudio.unihorizon.qvkrmp"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "1031323849632-t0vnv3qj55sg8p18hq8ojm2c0o37d0e2.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.unihorizon.qvkrmp",
+            "certificate_hash": "e48f9e6ddf86a3590c3cb84398465b51030d7cf6"
+          }
+        },
+        {
+          "client_id": "1031323849632-9a215dmq72dgs1rd6pluo221mdbdsfsh.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyCpt0vXDUb90attQ3vDeY3mTGWs8-9EZco"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1031323849632-9a215dmq72dgs1rd6pluo221mdbdsfsh.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
