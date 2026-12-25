@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-24T20:25:00Z",
+  "updated_at": "2026-12-25T13:10:22Z",
   "count": 4,
   "items": [
     {
@@ -12,7 +12,9 @@
       "funding": "Partial / Public Tuition",
       "deadline": "2027-01-15",
       "min_gpa": 12.0,
-      "languages": ["FR"],
+      "languages": [
+        "FR"
+      ],
       "url": "https://www.campusfrance.org/"
     },
     {
@@ -25,7 +27,10 @@
       "funding": "Full Scholarship",
       "deadline": "2027-02-20",
       "min_gpa": 14.0,
-      "languages": ["EN", "TR"],
+      "languages": [
+        "EN",
+        "TR"
+      ],
       "url": "https://www.turkiyeburslari.gov.tr/"
     },
     {
@@ -38,7 +43,10 @@
       "funding": "Full Scholarship",
       "deadline": "2027-03-01",
       "min_gpa": 14.5,
-      "languages": ["EN", "DE"],
+      "languages": [
+        "EN",
+        "DE"
+      ],
       "url": "https://www.daad.de/"
     },
     {
@@ -51,7 +59,9 @@
       "funding": "Full Scholarship",
       "deadline": "2027-01-31",
       "min_gpa": 15.0,
-      "languages": ["EN"],
+      "languages": [
+        "EN"
+      ],
       "url": "https://www.kaust.edu.sa/"
     }
   ]
